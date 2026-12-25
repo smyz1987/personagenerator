@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101216">
+<title>SOFA AWAY ♪ — Night Shift Dispatch</title>
+<style>
+:root{
+  --bg:#101216;--panel:#191d23;--panel2:#202630;--line:#343b45;
+  --ink:#eee9df;--muted:#9da5ad;--amber:#f2b65d;--mint:#9ac7b4;
+  --red:#d77c6d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(ellipse at 50% -10%,#30333a 0,transparent 48%),
+  repeating-linear-gradient(0deg,transparent 0 39px,#ffffff05 40px),
+  var(--bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  min-height:100vh;padding:28px 16px 48px;
+}
+.wrap{max-width:920px;margin:auto}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.live{color:var(--mint)}
+h1{font-family:Arial,sans-serif;font-size:clamp(42px,9vw,88px);letter-spacing:-.075em;line-height:.9;margin:38px 0 12px;font-weight:900}
+h1 span{color:var(--amber)}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:.12em}
+.road{height:112px;margin:30px 0 24px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#15191e}
+.road:before,.road:after{content:"";position:absolute;left:0;right:0;border-top:1px dashed #59616c55}
+.road:before{top:28px}.road:after{bottom:28px}
+.lane{position:absolute;left:0;right:0;top:55px;border-top:2px dashed #68717c}
+.taxi{position:absolute;top:27px;left:5%;font-size:42px;filter:drop-shadow(0 5px 6px #0008);animation:drive 12s linear infinite}
+@keyframes drive{0%{transform:translateX(-20px)}100%{transform:translateX(min(82vw,760px))}}
+.roadnote{position:absolute;right:14px;bottom:8px;color:#727b86;font-size:9px;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.panel{background:linear-gradient(145deg,#20252d,#171b21);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 12px 35px #0003}
+.panel h2{font-size:11px;letter-spacing:.16em;color:var(--amber);margin:0 0 18px;font-weight:500}
+.dispatch{min-height:270px}
+.label{color:var(--muted);font-size:10px;letter-spacing:.12em;margin:17px 0 6px}
+.value{font-family:Arial,sans-serif;font-size:22px;line-height:1.3}
+.driver{color:var(--mint);font-size:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+button{font:inherit;border:1px solid var(--amber);background:var(--amber);color:#211b12;padding:12px 15px;border-radius:5px;cursor:pointer;font-weight:700;font-size:11px;letter-spacing:.06em}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.status{font-size:10px;color:var(--mint);margin-top:13px;min-height:14px}
+.clock{font-size:36px;font-family:Arial,sans-serif;letter-spacing:-.05em}
+.small{font-size:11px;color:var(--muted);line-height:1.8}
+.log{margin-top:14px}
+.loglist{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto}
+.loglist li{border-top:1px solid var(--line);padding:10px 0;color:#c7c4bd;font-size:10px;line-height:1.6}
+.loglist time{color:var(--amber);margin-right:8px}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:#707983;font-size:9px;letter-spacing:.08em}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.panel{padding:17px}h1{margin-top:30px}.road{height:92px}.taxi{top:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <div>INDEPENDENT SOFA TRANSPORT AUTHORITY</div>
+    <div class="live">● NIGHT SHIFT ONLINE</div>
+  </div>
+
+  <h1>SOFA <span>AWAY</span> ♪</h1>
+  <div class="subtitle">深夜沙发出租车调度中心 · EST. SOMEWHERE AFTER MIDNIGHT</div>
+
+  <div class="road" aria-label="一辆出租车正在夜路上行驶">
+    <div class="lane"></div>
+    <div class="taxi">🚕</div>
+    <div class="roadnote">NO QUESTIONS. JUST FURNITURE.</div>
+  </div>
+
+  <div class="grid">
+    <section class="panel dispatch">
+      <h2>01 / CURRENT DISPATCH</h2>
+      <div class="label">PASSENGER / CARGO</div>
+      <div class="value" id="sofa">一张三人位旧沙发</div>
+      <div class="label">DESTINATION</div>
+      <div class="value" id="destination">城北 · 没有路灯的十字路口</div>
+      <div class="label">DRIVER CONDITION</div>
+      <div class="driver" id="driver">面无表情，熟练地打开后备箱。</div>
+      <div class="actions">
+        <button id="dispatchBtn">↻ 随机派车</button>
+        <button class="secondary" id="logBtn">＋ 写入夜班日志</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">等待下一单……</div>
+    </section>
+
+    <section class="panel">
+      <h2>02 / NIGHT CONTROL</h2>
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="small" id="date"></div>
+      <div class="label">SHIFT REMARK</div>
+      <p class="small">城市已经睡了。<br>但总有一些沙发，必须在今晚抵达某处。</p>
+      <div class="label">OPERATING PRINCIPLE</div>
+      <p class="small">司机不问，沙发不说，城市照常运转。</p>
+    </section>
+  </div>
+
+  <section class="panel log">
+    <h2>03 / SHIFT LOG</h2>
+    <ul class="loglist" id="logs">
+      <li>暂无记录。今晚的第一张沙发还在路上。</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    <span>SOFA AWAY ♪ — A VERY SERIOUS TRANSPORT SERVICE</span>
+    <span>BUILT FOR NO PARTICULAR REASON</span>
+  </div>
+</div>
+<script>
+const sofas = [
+  "一张三人位旧沙发","一张掉了一个靠垫的皮沙发","一张奶奶留下的绒布沙发",
+  "一张宜家风格的双人沙发","一张无法解释为何在这里的贵妃榻",
+  "一张弹簧已经放弃工作的沙发","一张看起来刚经历过人生的沙发",
+  "一张崭新但无人认领的沙发"
+];
+const places = [
+  "城北 · 没有路灯的十字路口","河堤边 · 自动售货机旁","旧城区 · 便利店后门",
+  "三环外 · 一栋没有门牌号的楼","郊区 · 还没拆迁的老院子",
+  "市中心 · 凌晨仍亮着灯的写字楼","南站 · 出租车候客区的尽头",
+  "一条地图上没有标注的街道"
+];
+const drivers = [
+  "面无表情，熟练地打开后备箱。","叹了口气，但没有提出异议。",
+  "看了一眼沙发，决定不问。","已经习惯了，甚至准备好了绳子。",
+  "沉默地点头，像是什么都没发生。","把收音机音量调低了两格。",
+  "说：老地方吗？然后自己笑了一下。"
+];
+const $ = id => document.getElementById(id);
+let current = {};
+function dispatch(){
+  current = {
+    sofa: sofas[Math.floor(Math.random()*sofas.length)],
+    place: places[Math.floor(Math.random()*places.length)],
+    driver: drivers[Math.floor(Math.random()*drivers.length)]
+  };
+  $("sofa").textContent=current.sofa;
+  $("destination").textContent=current.place;
+  $("driver").textContent=current.driver;
+  $("status").textContent="新订单已派发。祝旅途平安。";
+}
+function logTrip(){
+  if(!current.sofa) dispatch();
+  const li=document.createElement("li");
+  const time=new Date().toLocaleTimeString("zh-CN",{hour12:false});
+  const t=document.createElement("time"); t.textContent=time;
+  li.append(t,document.createTextNode(`${current.sofa} → ${current.place}。司机：${current.driver}`));
+  const list=$("logs");
+  if(list.children.length===1 && list.textContent.includes("暂无记录")) list.innerHTML="";
+  list.prepend(li);
+  $("status").textContent="已写入本地夜班日志（仅当前页面有效）。";
+}
+function tick(){
+  const now=new Date();
+  $("clock").textContent=now.toLocaleTimeString("zh-CN",{hour12:false});
+  $("date").textContent=now.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+}
+$("dispatchBtn").addEventListener("click",dispatch);
+$("logBtn").addEventListener("click",logTrip);
+tick();setInterval(tick,1000);dispatch();
+</script>
+</body>
+</html>
